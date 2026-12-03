@@ -22,7 +22,7 @@ It is built with WPF (.NET 10) on Windows' own `MediaCapture` and Media Foundati
 
 - **Mirror**: one-click toggle, on by default. A setting decides whether photos and videos are saved mirrored too; by default they are saved as you see them.
 - **Photos and video**: photos are saved as JPEG, videos as MP4 (H.264 + AAC).
-- **Background**: none, blur (adjustable strength), six built-in scenes, the animated "Aurora", or your own picture, GIF or video (MP4, MOV, WMV and more). Animated backgrounds loop; videos are used without their sound. The effect is applied to both photos and videos.
+- **Background**: none, blur (adjustable strength), six built-in scenes, the animated "Snowy window" and "Aurora", or your own picture, GIF or video (MP4, MOV, WMV and more). Animated backgrounds loop; videos are used without their sound. The effect is applied to both photos and videos.
 - **Timer**: 3-second or 10-second countdown.
 - **Helpers**: rule-of-thirds grid, full screen.
 - **Picture settings**: switch camera, choose resolution and frame rate, adjust brightness and contrast (when the camera supports it).
@@ -79,6 +79,12 @@ To publish a single exe to `dist\Mirror.exe`:
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -o dist
 ```
 
+Slim build (about 81 MB instead of 100 MB): built-in backgrounds are limited to the "Study" picture, without the other pictures, "Snowy window" or "Aurora". Blur and your own backgrounds still work. Add `-p:SlimBackground=<name>` to ship another picture from `assets/backgrounds/` instead:
+
+```bash
+dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -p:Slim=true -o dist/slim
+```
+
 To take README screenshots without a real camera or a real person, start the app with a still picture in place of the camera. Settings are not saved in this mode:
 
 ```bash
@@ -115,7 +121,7 @@ In both cases a second `MediaCapture` records the sound, and `Remuxer` combines 
 ### Assets
 
 - **Icon**: drawn in code by `assets/make-icon.ps1`.
-- **Built-in backgrounds**: in `assets/backgrounds/`, generated with Codex (gpt-image), cropped to 16:9 and compressed to JPEG. Replace a file with one of the same name and publish again to change it.
+- **Built-in backgrounds**: in `assets/backgrounds/`. The six pictures were generated with Codex (gpt-image), cropped to 16:9 and compressed to JPEG; `snowwindow.mp4` ("Snowy window") is a 12-second loop made by adding snowfall, chimney smoke and flickering lights in code to a picture supplied by the author. Replace a file with one of the same name and publish again to change it.
 
 ## Known limitations
 

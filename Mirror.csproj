@@ -23,7 +23,23 @@
   <ItemGroup>
     <Resource Include="assets\Mirror.ico" />
     <EmbeddedResource Include="assets\rvm_mobilenetv3.onnx" LogicalName="rvm_mobilenetv3.onnx" />
+  </ItemGroup>
+
+  <!--
+    Slim build (-p:Slim=true): ships only one still background (SlimBackground, default "office")
+    and leaves out the other pictures, the built-in video and the drawn "Aurora".
+  -->
+  <PropertyGroup Condition="'$(Slim)' == 'true'">
+    <SlimBackground Condition="'$(SlimBackground)' == ''">office</SlimBackground>
+    <DefineConstants>$(DefineConstants);SLIM</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(Slim)' != 'true'">
     <EmbeddedResource Include="assets\backgrounds\*.jpg" LogicalName="bg.%(Filename).jpg" />
+    <EmbeddedResource Include="assets\backgrounds\*.mp4" LogicalName="bg.%(Filename).mp4" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Slim)' == 'true'">
+    <EmbeddedResource Include="assets\backgrounds\$(SlimBackground).jpg" LogicalName="bg.$(SlimBackground).jpg" />
   </ItemGroup>
 
   <ItemGroup>

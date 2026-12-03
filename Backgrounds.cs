@@ -17,6 +17,9 @@ public static class Backgrounds
     // Shipped inside the exe as bg.<id>.jpg; names come from Loc as "bg.<id>".
     private static readonly string[] Presets = ["office", "japan", "cafe", "city", "nature", "studio"];
     private const string Aurora = "preset:aurora";
+    // Shipped inside the exe as bg.<id>.mp4 and played like an uploaded video.
+    private static readonly string[] VideoPresets = ["snowwindow"];
+    private static readonly object ExtractLock = new();
 
     private static readonly string[] VideoExtensions = [".mp4", ".mov", ".m4v", ".wmv", ".avi", ".mkv", ".webm"];
     private static readonly string[] PictureExtensions = [".jpg"];
@@ -30,8 +33,13 @@ public static class Backgrounds
 
     public static List<BackgroundChoice> List()
     {
-        var list = Presets.Select(id => new BackgroundChoice("preset:" + id, Loc.T("bg." + id), false, false)).ToList();
-        list.Add(new BackgroundChoice(Aurora, Loc.T("bg.aurora"), false, true));
+        // Only presets actually embedded are offered, so the slim build lists just its one picture.
+        var list = Presets.Where(id => HasResource($"bg.{id}.jpg"))
+            .Select(id => new BackgroundChoice("preset:" + id, Loc.T("bg." + id), false, false)).ToList();
+        list.AddRange(VideoPresets.Where(id => HasResource($"bg.{id}.mp4"))
+            .Select(id => new BackgroundChoice("preset:" + id, Loc.T("bg." + id), false, true)));
+        if (AuroraIncluded)
+            list.Add(new BackgroundChoice(Aurora, Loc.T("bg.aurora"), false, true));
         if (Directory.Exists(CustomFolder))
         {
             int pictures = 0, animations = 0;
@@ -47,6 +55,15 @@ public static class Backgrounds
         return list;
     }
 
+#if SLIM
+    private static readonly bool AuroraIncluded = false;
+#else
+    private static readonly bool AuroraIncluded = true;
+#endif
+
+    private static bool HasResource(string name) =>
+        typeof(Backgrounds).Assembly.GetManifestResourceInfo(name) is not null;
+
     public static bool IsImage(string key) => key.StartsWith("preset:") || key.StartsWith("custom:");
 
     public static string DisplayName(string key) =>
@@ -60,6 +77,34 @@ public static class Backgrounds
         return File.Exists(path) ? path : null;
     }
 
+    /// <summary>
+    /// Media Foundation reads videos from files, so a built-in video is unpacked once into the app's
+    /// cache folder (and again if the copy there differs from the one in the exe).
+    /// </summary>
+    private static string? VideoPresetPath(string key)
+    {
+        string id = key.StartsWith("preset:") ? key[7..] : "";
+        if (!VideoPresets.Contains(id))
+            return null;
+        lock (ExtractLock)
+        {
+            using var resource = typeof(Backgrounds).Assembly.GetManifestResourceStream($"bg.{id}.mp4");
+            if (resource is null)
+                return null;
+            string folder = Path.Combine(Path.GetDirectoryName(CustomFolder)!, "cache");
+            string path = Path.Combine(folder, $"bg.{id}.mp4");
+            if (!File.Exists(path) || new FileInfo(path).Length != resource.Length)
+            {
+                Directory.CreateDirectory(folder);
+                string temp = path + ".tmp";
+                using (var output = File.Create(temp))
+                    resource.CopyTo(output);
+                File.Move(temp, path, overwrite: true);
+            }
+            return path;
+        }
+    }
+
     private static bool IsVideo(string path) => VideoExtensions.Contains(Path.GetExtension(path).ToLowerInvariant());
     private static bool IsGif(string path) => Path.GetExtension(path).Equals(".gif", StringComparison.OrdinalIgnoreCase);
 
@@ -70,7 +115,9 @@ public static class Backgrounds
     public static IReplacementBackground? Open(string key)
     {
         if (key == Aurora)
-            return new AnimatedBackground(() => new AuroraFrames());
+            return AuroraIncluded ? new AnimatedBackground(() => new AuroraFrames()) : null;
+        if (VideoPresetPath(key) is { } presetVideo)
+            return new AnimatedBackground(() => new VideoFrames(presetVideo));
         if (key.StartsWith("preset:"))
         {
             using var stream = typeof(Backgrounds).Assembly.GetManifestResourceStream($"bg.{key[7..]}.jpg");
@@ -90,6 +137,11 @@ public static class Backgrounds
     {
         if (key == Aurora)
             return ToBitmap(AuroraFrames.Render(AuroraFrames.NewImage(), 12));
+        if (VideoPresetPath(key) is { } presetVideo)
+        {
+            using var video = new VideoFrames(presetVideo);
+            return Shrink(ToBitmap(video.Next(out _)), 192);
+        }
         if (key.StartsWith("preset:"))
         {
             using var stream = typeof(Backgrounds).Assembly.GetManifestResourceStream($"bg.{key[7..]}.jpg");

@@ -22,7 +22,7 @@ Mirror 就是为了补上这些基本功能：打开就能用，镜像一键开�
 
 - **镜像**：一键开关，默认开启。可在设置里选择照片和视频是否也按镜像保存，默认保存的就是你看到的样子。
 - **拍照、录像**：照片存为 JPEG，视频存为 H.264 + AAC 的 MP4。
-- **背景**：无、模糊（可调强度）、6 张内置预设、动态预设“流光”，或上传自己的图片、GIF、视频（MP4、MOV、WMV 等）。动态背景会循环播放（视频只取画面，不带声音）。照片和录像都会带上背景效果。
+- **背景**：无、模糊（可调强度）、6 张内置预设、动态预设“雪夜窗景”和“流光”，或上传自己的图片、GIF、视频（MP4、MOV、WMV 等）。动态背景会循环播放（视频只取画面，不带声音）。照片和录像都会带上背景效果。
 - **定时**：可设 3 秒或 10 秒倒计时。
 - **辅助**：九宫格、全屏。
 - **画面调节**：切换摄像头、选择分辨率和帧率、调节亮度和对比度（需摄像头支持）。
@@ -79,6 +79,12 @@ dotnet build -c Release
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -o dist
 ```
 
+瘦身版（约 81 MB，完整版约 100 MB）：内置背景只保留“书房”一张，不带其他图片、“雪夜窗景”和“流光”。模糊和自己上传的背景不受影响。加 `-p:SlimBackground=<文件名>` 可以改带 `assets/backgrounds/` 里的另一张：
+
+```bash
+dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -p:Slim=true -o dist/slim
+```
+
 截 README 用的截图时，不需要真的摄像头和真人：用一张静态图片代替摄像头启动即可，这个模式下不会保存设置：
 
 ```bash
@@ -115,7 +121,7 @@ Mirror.exe --demo docs/demo-subject.jpg --lang zh --background preset:office
 ### 素材
 
 - **图标**：由 `assets/make-icon.ps1` 用代码绘制。
-- **预设背景**：位于 `assets/backgrounds/`，由 Codex（gpt-image）生成，裁成 16:9 后压缩为 JPEG。替换同名文件后重新发布即可更换。
+- **预设背景**：位于 `assets/backgrounds/`。6 张静态图由 Codex（gpt-image）生成，裁成 16:9 后压缩为 JPEG；`snowwindow.mp4`（雪夜窗景）是在作者提供的一张图片上，用代码加上飘雪、炊烟和灯光闪烁后导出的 12 秒循环视频。替换同名文件后重新发布即可更换。
 
 ## 已知限制
 

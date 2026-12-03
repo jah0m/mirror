@@ -7,3 +7,7 @@ rvm_mobilenetv3.onnx
 Microsoft.ML.OnnxRuntime.DirectML
   https://github.com/microsoft/onnxruntime
   License: MIT
+
+backgrounds/snowwindow.mp4
+  Made from a picture supplied by the project author, with snowfall, chimney smoke
+  and light flicker added in code.

@@ -22,7 +22,7 @@ WPF（.NET 10）と Windows 標準の `MediaCapture` / Media Foundation で作�
 
 - **ミラー**：ワンクリックで切り替え、初期状態はオン。写真や動画もミラーのまま保存するかは設定で選べます。初期設定では、画面に見えているとおりに保存されます。
 - **写真・動画**：写真は JPEG、動画は MP4（H.264 + AAC）で保存します。
-- **背景**：なし、ぼかし（強さを調整可能）、内蔵の 6 種類のシーン、動く背景「オーロラ」、または自分の画像・GIF・動画（MP4、MOV、WMV など）。動く背景はループ再生されます（動画の音声は使いません）。写真にも動画にも適用されます。
+- **背景**：なし、ぼかし（強さを調整可能）、内蔵の 6 種類のシーン、動く背景「雪の窓辺」と「オーロラ」、または自分の画像・GIF・動画（MP4、MOV、WMV など）。動く背景はループ再生されます（動画の音声は使いません）。写真にも動画にも適用されます。
 - **タイマー**：3 秒または 10 秒のカウントダウン。
 - **補助**：三分割グリッド、全画面表示。
 - **画質の調整**：カメラの切り替え、解像度とフレームレートの選択、明るさとコントラストの調整（カメラが対応している場合）。
@@ -79,6 +79,12 @@ dotnet build -c Release
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -o dist
 ```
 
+軽量版（約 81 MB、通常版は約 100 MB）：内蔵背景は「書斎」1 枚だけで、ほかの画像、「雪の窓辺」、「オーロラ」は含みません。ぼかしと自分で追加した背景はそのまま使えます。`-p:SlimBackground=<ファイル名>` を付けると、`assets/backgrounds/` の別の 1 枚を入れられます：
+
+```bash
+dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -p:Slim=true -o dist/slim
+```
+
 README 用のスクリーンショットは、実際のカメラや人物を使わずに撮れます。静止画をカメラの代わりにして起動します（このモードでは設定は保存されません）：
 
 ```bash
@@ -115,7 +121,7 @@ Mirror.exe --demo docs/demo-subject.jpg --lang ja --background preset:japan
 ### 素材
 
 - **アイコン**：`assets/make-icon.ps1` がコードで描画しています。
-- **内蔵背景**：`assets/backgrounds/` にあり、Codex（gpt-image）で生成して 16:9 に切り出し、JPEG に圧縮しています。同じ名前のファイルに差し替えて発行し直せば変更できます。
+- **内蔵背景**：`assets/backgrounds/` にあります。6 枚の画像は Codex（gpt-image）で生成して 16:9 に切り出し、JPEG に圧縮しています。`snowwindow.mp4`（雪の窓辺）は、作者が用意した画像に雪・煙突の煙・明かりの揺らぎをコードで加えた 12 秒のループ動画です。同じ名前のファイルに差し替えて発行し直せば変更できます。
 
 ## 既知の制限
 

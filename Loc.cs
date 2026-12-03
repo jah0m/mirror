@@ -97,6 +97,7 @@ public static class Loc
         ["BackgroundMissing"] = ("这张背景图片已不存在", "This background picture no longer exists", "この背景画像は見つかりません"),
         ["MyPicture"] = ("我的图片 {0}", "My picture {0}", "マイ画像 {0}"),
         ["MyAnimation"] = ("我的动态 {0}", "My animation {0}", "マイ動画 {0}"),
+        ["bg.snowwindow"] = ("雪夜窗景", "Snowy window", "雪の窓辺"),
         ["bg.aurora"] = ("流光", "Aurora", "オーロラ"),
         ["bg.office"] = ("书房", "Study", "書斎"),
         ["bg.japan"] = ("和室", "Japanese room", "和室"),
